@@ -438,7 +438,9 @@ export class Monitor {
     const record = { sats, txCount, source, ...(lastTxAt === undefined ? {} : { lastTxAt }) };
     this.data.addresses[address] = record;
     // lastTxAt: a time, null for an address never used, undefined while unknown.
-    this.readings.set(address, { ...record, lastTxAt, readAt: this.now() });
+    // A lookup left for a later cycle keeps showing the previous date meanwhile.
+    const shown = lastTxAt === undefined ? (previous?.lastTxAt ?? undefined) : lastTxAt;
+    this.readings.set(address, { ...record, lastTxAt: shown, readAt: this.now() });
     if (previous && previous.source === source && previous.sats !== sats) {
       events.push({
         key: sats > previous.sats ? TRIGGERS.RECEIVED : TRIGGERS.SENT,
