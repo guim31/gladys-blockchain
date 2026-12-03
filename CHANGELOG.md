@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-03
+
 ### Added
 
 - One device per followed Bitcoin address (20 at most, legacy, P2SH, SegWit or
@@ -26,4 +28,5 @@ the notes of the version's GitHub Release.
   total.
 - Texts and documentation in English, French, German and Spanish.
 
-[Unreleased]: https://github.com/guim31/gladys-blockchain/commits/main
+[Unreleased]: https://github.com/guim31/gladys-blockchain/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-blockchain/releases/tag/v1.0.0
