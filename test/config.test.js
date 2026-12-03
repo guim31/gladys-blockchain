@@ -1,33 +1,57 @@
+// Configuration parsing: addresses with their names, defaults, limits.
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { DEFAULT_CONFIG, MAX_ADDRESSES, normalizeConfig, parseAddresses } from '../src/config.js';
+import { GENESIS, P2SH, SEGWIT, forgeAddress } from './helpers/world.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('addresses with a name before or after, or none', () => {
+  const { addresses, invalid, dropped } = parseAddresses(
+    `Savings: ${SEGWIT}; ${P2SH} Donations\n${GENESIS} ; Cold wallet = ${SEGWIT.toUpperCase()}`,
+  );
+  assert.deepEqual(addresses, [
+    { address: SEGWIT, name: 'Savings' },
+    { address: P2SH, name: 'Donations' },
+    { address: GENESIS, name: null },
+  ]);
+  assert.deepEqual(invalid, []);
+  assert.equal(dropped, 0);
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('an entry without a valid address is reported, the others kept', () => {
+  const { addresses, invalid } = parseAddresses(
+    `Typo: ${GENESIS.slice(0, -1)}b; ${P2SH}; nothing here`,
+  );
+  assert.deepEqual(addresses, [{ address: P2SH, name: null }]);
+  assert.deepEqual(invalid, [`Typo: ${GENESIS.slice(0, -1)}b`, 'nothing here']);
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+test('20 addresses at most, a duplicate counted once, a long name cut', () => {
+  const many = Array.from({ length: 23 }, (_, n) => forgeAddress(n));
+  const { addresses, dropped } = parseAddresses([many[0], ...many].join('; '));
+  assert.equal(addresses.length, MAX_ADDRESSES);
+  assert.equal(dropped, 3);
+  const [named] = parseAddresses(`${'x'.repeat(60)}: ${GENESIS}`).addresses;
+  assert.equal(named.name.length, 40);
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('defaults, and values outside the lists fall back on them', () => {
+  assert.deepEqual(normalizeConfig({}), {
+    addresses: [],
+    invalidAddresses: [],
+    droppedAddresses: 0,
+    currency: 'EUR',
+    refreshMinutes: 10,
+    language: 'fr',
+  });
+  const config = normalizeConfig({
+    addresses: GENESIS,
+    currency: 'XYZ',
+    refresh_interval: '1',
+    language: 'it',
+  });
+  assert.equal(config.currency, DEFAULT_CONFIG.currency);
+  assert.equal(config.refreshMinutes, 10);
+  assert.equal(config.language, 'fr');
+  assert.equal(normalizeConfig({ refresh_interval: '60', currency: 'JPY' }).refreshMinutes, 60);
 });

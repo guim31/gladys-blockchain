@@ -1,0 +1,40 @@
+{
+  "addresses": [
+    {
+      "address": "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy",
+      "final_balance": 0,
+      "n_tx": 759,
+      "total_received": 4609553417,
+      "total_sent": 4609553417
+    },
+    {
+      "address": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+      "final_balance": 10773288423,
+      "n_tx": 67640,
+      "total_received": 10773288423,
+      "total_sent": 0
+    },
+    {
+      "address": "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+      "final_balance": 18269271,
+      "n_tx": 130,
+      "total_received": 18283564,
+      "total_sent": 14293
+    }
+  ],
+  "wallet": {
+    "final_balance": 10791557694,
+    "n_tx": 0,
+    "n_tx_filtered": 0,
+    "total_received": 15401125404,
+    "total_sent": 4609567710
+  },
+  "txs": [],
+  "info": {
+    "latest_block": {
+      "height": 978596,
+      "time": 1796288168
+    }
+  },
+  "recommend_include_fee": true
+}

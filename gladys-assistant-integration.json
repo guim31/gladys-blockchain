@@ -1,177 +1,640 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Blockchain.com",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Balance of your Bitcoin addresses in Gladys, read-only, from Blockchain.com.",
+    "fr": "Solde de vos adresses Bitcoin dans Gladys, en lecture seule, via Blockchain.com.",
+    "de": "Guthaben deiner Bitcoin-Adressen in Gladys, nur lesend, von Blockchain.com.",
+    "es": "Saldo de sus direcciones Bitcoin en Gladys, solo lectura, desde Blockchain.com."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-blockchain:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-blockchain/main/cover.png",
+  "categories": ["services"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Followed addresses",
+        "fr": "Adresses suivies",
+        "de": "Verfolgte Adressen",
+        "es": "Direcciones seguidas"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "List the Bitcoin addresses to follow, save, then create their devices in the Discover tab. Public addresses only: never a private key or a seed phrase.",
+        "fr": "Indiquez les adresses Bitcoin à suivre, enregistrez, puis créez leurs appareils dans l'onglet Découverte. Adresses publiques seulement : jamais de clé privée ni de phrase de récupération.",
+        "de": "Gib die zu verfolgenden Bitcoin-Adressen an, speichere und lege dann ihre Geräte im Tab „Entdecken“ an. Nur öffentliche Adressen: nie einen privaten Schlüssel oder eine Wiederherstellungsphrase.",
+        "es": "Indique las direcciones Bitcoin que desea seguir, guarde y cree sus dispositivos en la pestaña Descubrir. Solo direcciones públicas: nunca una clave privada ni una frase de recuperación."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-blockchain/blob/main/docs/en.md",
+          "label": {
+            "en": "Setup guide",
+            "fr": "Guide d'installation",
+            "de": "Installationsanleitung",
+            "es": "Guía de instalación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "about",
+      "type": "section",
+      "label": {
+        "en": "Sources and limits",
+        "fr": "Sources et limites",
+        "de": "Quellen und Grenzen",
+        "es": "Fuentes y límites"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
       "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+        "en": "Public APIs of Blockchain.com, and of mempool.space when it does not answer, read without an account: they see the followed addresses. Read-only, nothing is ever sent. Not affiliated with Blockchain.com.",
+        "fr": "API publiques de Blockchain.com, et de mempool.space quand elle ne répond pas, lues sans compte : elles voient les adresses suivies. Lecture seule, rien n'est jamais envoyé. Non affiliée à Blockchain.com.",
+        "de": "Öffentliche APIs von Blockchain.com und, wenn sie nicht antwortet, von mempool.space, ohne Konto gelesen: diese sehen die verfolgten Adressen. Nur lesend, nichts wird je gesendet. Nicht mit Blockchain.com verbunden.",
+        "es": "API públicas de Blockchain.com, y de mempool.space cuando no responde, leídas sin cuenta: ven las direcciones seguidas. Solo lectura, nunca se envía nada. Sin afiliación con Blockchain.com."
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+      "links": [
+        {
+          "url": "https://www.blockchain.com/explorer/api",
+          "label": {
+            "en": "Blockchain.com API",
+            "fr": "API de Blockchain.com",
+            "de": "API von Blockchain.com",
+            "es": "API de Blockchain.com"
+          }
+        },
+        {
+          "url": "https://www.blockchain.com/legal/terms",
+          "label": {
+            "en": "Blockchain.com terms",
+            "fr": "Conditions de Blockchain.com",
+            "de": "Bedingungen von Blockchain.com",
+            "es": "Condiciones de Blockchain.com"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "key": "addresses",
+      "type": "string",
+      "label": {
+        "en": "Bitcoin addresses",
+        "fr": "Adresses Bitcoin",
+        "de": "Bitcoin-Adressen",
+        "es": "Direcciones Bitcoin"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Separated by semicolons, 20 at most, each with an optional name before it: \"Savings: bc1q…; Donations: 3J98…\". Legacy (1…), P2SH (3…), SegWit (bc1q…) and Taproot (bc1p…).",
+        "fr": "Séparées par des points-virgules, 20 au plus, chacune avec un nom facultatif devant : « Épargne : bc1q… ; Dons : 3J98… ». Anciennes (1…), P2SH (3…), SegWit (bc1q…) et Taproot (bc1p…).",
+        "de": "Durch Semikolons getrennt, höchstens 20, jede mit einem optionalen Namen davor: „Sparen: bc1q…; Spenden: 3J98…“. Legacy (1…), P2SH (3…), SegWit (bc1q…) und Taproot (bc1p…).",
+        "es": "Separadas por punto y coma, 20 como máximo, cada una con un nombre opcional delante: «Ahorro: bc1q…; Donaciones: 3J98…». Legacy (1…), P2SH (3…), SegWit (bc1q…) y Taproot (bc1p…)."
+      },
+      "placeholder": {
+        "en": "e.g. Savings: bc1q…; Donations: 3J98…",
+        "fr": "ex. Épargne : bc1q… ; Dons : 3J98…",
+        "de": "z. B. Sparen: bc1q…; Spenden: 3J98…",
+        "es": "p. ej. Ahorro: bc1q…; Donaciones: 3J98…"
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": ""
+    },
+    {
+      "key": "currency",
+      "type": "select",
+      "label": {
+        "en": "Currency of the value",
+        "fr": "Devise de la valeur",
+        "de": "Währung des Werts",
+        "es": "Divisa del valor"
+      },
+      "description": {
+        "en": "The value of the balances is shown in this currency, at the bitcoin price of Blockchain.com.",
+        "fr": "La valeur des soldes est affichée dans cette devise, au cours du bitcoin de Blockchain.com.",
+        "de": "Der Wert der Guthaben wird in dieser Währung angezeigt, zum Bitcoin-Kurs von Blockchain.com.",
+        "es": "El valor de los saldos se muestra en esta divisa, a la cotización del bitcoin de Blockchain.com."
+      },
+      "required": false,
+      "default": "EUR",
+      "options": [
+        {
+          "value": "EUR",
+          "label": {
+            "en": "Euro (EUR)",
+            "fr": "Euro (EUR)",
+            "de": "Euro (EUR)",
+            "es": "Euro (EUR)"
+          }
+        },
+        {
+          "value": "USD",
+          "label": {
+            "en": "US dollar (USD)",
+            "fr": "Dollar américain (USD)",
+            "de": "US-Dollar (USD)",
+            "es": "Dólar estadounidense (USD)"
+          }
+        },
+        {
+          "value": "GBP",
+          "label": {
+            "en": "Pound sterling (GBP)",
+            "fr": "Livre sterling (GBP)",
+            "de": "Pfund Sterling (GBP)",
+            "es": "Libra esterlina (GBP)"
+          }
+        },
+        {
+          "value": "CHF",
+          "label": {
+            "en": "Swiss franc (CHF)",
+            "fr": "Franc suisse (CHF)",
+            "de": "Schweizer Franken (CHF)",
+            "es": "Franco suizo (CHF)"
+          }
+        },
+        {
+          "value": "CAD",
+          "label": {
+            "en": "Canadian dollar (CAD)",
+            "fr": "Dollar canadien (CAD)",
+            "de": "Kanadischer Dollar (CAD)",
+            "es": "Dólar canadiense (CAD)"
+          }
+        },
+        {
+          "value": "AUD",
+          "label": {
+            "en": "Australian dollar (AUD)",
+            "fr": "Dollar australien (AUD)",
+            "de": "Australischer Dollar (AUD)",
+            "es": "Dólar australiano (AUD)"
+          }
+        },
+        {
+          "value": "JPY",
+          "label": {
+            "en": "Japanese yen (JPY)",
+            "fr": "Yen japonais (JPY)",
+            "de": "Japanischer Yen (JPY)",
+            "es": "Yen japonés (JPY)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_interval",
+      "type": "select",
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Fréquence de mise à jour",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
+      "description": {
+        "en": "A new block comes every 10 minutes on average: faster would only load the free public APIs.",
+        "fr": "Un nouveau bloc arrive toutes les 10 minutes en moyenne : plus vite ne ferait que charger les API publiques gratuites.",
+        "de": "Ein neuer Block kommt im Schnitt alle 10 Minuten: schneller würde nur die kostenlosen öffentlichen APIs belasten.",
+        "es": "Llega un nuevo bloque cada 10 minutos de media: más rápido solo cargaría las API públicas gratuitas."
+      },
+      "required": false,
+      "default": "10",
+      "options": [
+        {
+          "value": "5",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        },
+        {
+          "value": "10",
+          "label": {
+            "en": "10 minutes",
+            "fr": "10 minutes",
+            "de": "10 Minuten",
+            "es": "10 minutos"
+          }
+        },
+        {
+          "value": "15",
+          "label": {
+            "en": "15 minutes",
+            "fr": "15 minutes",
+            "de": "15 Minuten",
+            "es": "15 minutos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 minutes",
+            "fr": "30 minutes",
+            "de": "30 Minuten",
+            "es": "30 minutos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "60 minutes",
+            "fr": "60 minutes",
+            "de": "60 Minuten",
+            "es": "60 minutos"
+          }
+        }
+      ]
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the texts",
+        "fr": "Langue des textes",
+        "de": "Sprache der Texte",
+        "es": "Idioma de los textos"
+      },
+      "description": {
+        "en": "Names of the devices and features (at their creation) and texts sent to the scenes.",
+        "fr": "Noms des appareils et des fonctionnalités (à leur création) et textes envoyés aux scènes.",
+        "de": "Namen der Geräte und Funktionen (bei ihrer Erstellung) und Texte für die Szenen.",
+        "es": "Nombres de los dispositivos y funciones (al crearlos) y textos enviados a las escenas."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "check_now",
+      "label": {
+        "en": "Show the balances now",
+        "fr": "Afficher les soldes maintenant",
+        "de": "Guthaben jetzt anzeigen",
+        "es": "Mostrar los saldos ahora"
+      },
+      "timeout_seconds": 90
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "funds_received",
+      "label": {
+        "en": "Bitcoin: funds received",
+        "fr": "Bitcoin : fonds reçus",
+        "de": "Bitcoin: Geld empfangen",
+        "es": "Bitcoin: fondos recibidos"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The balance of a followed address went up (a transaction received, confirmed or not yet).",
+        "fr": "Le solde d'une adresse suivie a augmenté (une transaction reçue, confirmée ou pas encore).",
+        "de": "Das Guthaben einer verfolgten Adresse ist gestiegen (eine empfangene Transaktion, bestätigt oder noch nicht).",
+        "es": "El saldo de una dirección seguida ha subido (una transacción recibida, confirmada o aún no)."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Address",
+            "fr": "Adresse",
+            "de": "Adresse",
+            "es": "Dirección"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "name",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Address name",
+            "fr": "Nom de l'adresse",
+            "de": "Name der Adresse",
+            "es": "Nombre de la dirección"
+          }
+        },
+        {
+          "key": "address",
+          "type": "string",
+          "label": {
+            "en": "Bitcoin address",
+            "fr": "Adresse Bitcoin",
+            "de": "Bitcoin-Adresse",
+            "es": "Dirección Bitcoin"
+          }
+        },
+        {
+          "key": "amount",
+          "type": "number",
+          "label": {
+            "en": "Amount (BTC)",
+            "fr": "Montant (BTC)",
+            "de": "Betrag (BTC)",
+            "es": "Importe (BTC)"
+          }
+        },
+        {
+          "key": "balance",
+          "type": "number",
+          "label": {
+            "en": "New balance (BTC)",
+            "fr": "Nouveau solde (BTC)",
+            "de": "Neues Guthaben (BTC)",
+            "es": "Nuevo saldo (BTC)"
+          }
+        },
+        {
+          "key": "amount_value",
+          "type": "number",
+          "label": {
+            "en": "Amount in currency",
+            "fr": "Montant en devise",
+            "de": "Betrag in Währung",
+            "es": "Importe en divisa"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency (EUR, USD…)",
+            "fr": "Devise (EUR, USD…)",
+            "de": "Währung (EUR, USD…)",
+            "es": "Divisa (EUR, USD…)"
+          }
+        },
+        {
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
+        }
+      ]
+    },
+    {
+      "key": "funds_sent",
+      "label": {
+        "en": "Bitcoin: funds sent",
+        "fr": "Bitcoin : fonds envoyés",
+        "de": "Bitcoin: Geld gesendet",
+        "es": "Bitcoin: fondos enviados"
+      },
+      "description": {
+        "en": "The balance of a followed address went down (a transaction sent, confirmed or not yet).",
+        "fr": "Le solde d'une adresse suivie a baissé (une transaction envoyée, confirmée ou pas encore).",
+        "de": "Das Guthaben einer verfolgten Adresse ist gesunken (eine gesendete Transaktion, bestätigt oder noch nicht).",
+        "es": "El saldo de una dirección seguida ha bajado (una transacción enviada, confirmada o aún no)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Address",
+            "fr": "Adresse",
+            "de": "Adresse",
+            "es": "Dirección"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Address name",
+            "fr": "Nom de l'adresse",
+            "de": "Name der Adresse",
+            "es": "Nombre de la dirección"
+          }
+        },
+        {
+          "key": "address",
+          "type": "string",
+          "label": {
+            "en": "Bitcoin address",
+            "fr": "Adresse Bitcoin",
+            "de": "Bitcoin-Adresse",
+            "es": "Dirección Bitcoin"
+          }
+        },
+        {
+          "key": "amount",
+          "type": "number",
+          "label": {
+            "en": "Amount (BTC)",
+            "fr": "Montant (BTC)",
+            "de": "Betrag (BTC)",
+            "es": "Importe (BTC)"
+          }
+        },
+        {
+          "key": "balance",
+          "type": "number",
+          "label": {
+            "en": "New balance (BTC)",
+            "fr": "Nouveau solde (BTC)",
+            "de": "Neues Guthaben (BTC)",
+            "es": "Nuevo saldo (BTC)"
+          }
+        },
+        {
+          "key": "amount_value",
+          "type": "number",
+          "label": {
+            "en": "Amount in currency",
+            "fr": "Montant en devise",
+            "de": "Betrag in Währung",
+            "es": "Importe en divisa"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency (EUR, USD…)",
+            "fr": "Devise (EUR, USD…)",
+            "de": "Währung (EUR, USD…)",
+            "es": "Divisa (EUR, USD…)"
+          }
+        },
+        {
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "read_balance",
+      "label": {
+        "en": "Bitcoin: read a balance",
+        "fr": "Bitcoin : lire un solde",
+        "de": "Bitcoin: ein Guthaben lesen",
+        "es": "Bitcoin: leer un saldo"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "The balance of an address (or the total) and its value, as a sentence to send by message or read aloud.",
+        "fr": "Le solde d'une adresse (ou le total) et sa valeur, en une phrase à envoyer par message ou à lire à voix haute.",
+        "de": "Das Guthaben einer Adresse (oder die Summe) und sein Wert, als Satz zum Senden per Nachricht oder zum Vorlesen.",
+        "es": "El saldo de una dirección (o el total) y su valor, en una frase para enviar por mensaje o leer en voz alta."
+      },
+      "timeout_seconds": 90,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Address",
+            "fr": "Adresse",
+            "de": "Adresse",
+            "es": "Dirección"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "text",
+          "type": "string",
+          "label": {
+            "en": "Sentence to send or read",
+            "fr": "Phrase à envoyer ou à lire",
+            "de": "Satz zum Senden oder Vorlesen",
+            "es": "Frase para enviar o leer"
+          }
+        },
+        {
+          "key": "balance",
+          "type": "number",
+          "label": {
+            "en": "Balance (BTC)",
+            "fr": "Solde (BTC)",
+            "de": "Guthaben (BTC)",
+            "es": "Saldo (BTC)"
+          }
+        },
+        {
+          "key": "value",
+          "type": "number",
+          "label": {
+            "en": "Value in currency",
+            "fr": "Valeur en devise",
+            "de": "Wert in Währung",
+            "es": "Valor en divisa"
+          }
+        },
+        {
+          "key": "currency",
+          "type": "string",
+          "label": {
+            "en": "Currency (EUR, USD…)",
+            "fr": "Devise (EUR, USD…)",
+            "de": "Währung (EUR, USD…)",
+            "es": "Divisa (EUR, USD…)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "balances",
+      "label": {
+        "en": "Bitcoin balances",
+        "fr": "Soldes Bitcoin",
+        "de": "Bitcoin-Guthaben",
+        "es": "Saldos Bitcoin"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Followed addresses with their balance and value, and the total.",
+        "fr": "Adresses suivies avec leur solde et leur valeur, et le total.",
+        "de": "Verfolgte Adressen mit Guthaben und Wert, und die Summe.",
+        "es": "Direcciones seguidas con su saldo y su valor, y el total."
+      },
+      "icon": "dollar-sign",
+      "settings": [
+        {
+          "key": "show_value",
+          "type": "boolean",
+          "label": {
+            "en": "Show the value in currency",
+            "fr": "Afficher la valeur en devise",
+            "de": "Wert in Währung anzeigen",
+            "es": "Mostrar el valor en divisa"
+          },
+          "default": true
+        },
+        {
+          "key": "show_total",
+          "type": "boolean",
+          "label": {
+            "en": "Show the total",
+            "fr": "Afficher le total",
+            "de": "Summe anzeigen",
+            "es": "Mostrar el total"
+          },
+          "default": true
+        }
+      ]
     }
   ]
 }
