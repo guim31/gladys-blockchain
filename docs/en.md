@@ -79,8 +79,7 @@ most: beyond 7 addresses, the total stays on the last row.
 - **Bitcoin: funds received**: the balance of an address went up.
 - **Bitcoin: funds sent**: the balance of an address went down.
 
-Choose an address, or none for all of them. An unconfirmed transaction already counts: the trigger fires as
-soon as the transaction is seen, usually a few seconds after it is sent, at the next reading. A movement made
+Choose an address, or none for all of them. An unconfirmed transaction already counts: the trigger fires at the next reading after the transaction is seen (every 10 minutes by default). A movement made
 while Gladys was stopped fires at the next start.
 
 Variables: name of the address, the address, amount (BTC), new balance (BTC), amount in currency, currency,
@@ -103,8 +102,7 @@ balance in BTC, the value and the currency, to use in the next actions of the sc
 ## Data sources and limits of use
 
 - **Blockchain.com**: the public API (`multiaddr`, `rawaddr`, `ticker`), without a key. Blockchain.com asks
-  for no more than one request every 10 seconds; the integration makes a few per reading, every 5 minutes at
-  the most. A refusal (HTTP 429) leaves Blockchain.com alone for an hour.
+  for no more than one request every 10 seconds; the integration makes two per reading, every 5 minutes at the most, plus the last transaction of 3 addresses that moved at most, spaced out. A refusal (HTTP 429) leaves Blockchain.com alone for an hour.
 - **mempool.space**: the public REST API, used when Blockchain.com does not answer, one request per address,
   spaced out. mempool.space applies a fair-use limit.
 - The price is the last bitcoin price of the source, refreshed at every reading. It is indicative.

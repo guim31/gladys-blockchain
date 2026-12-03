@@ -5,7 +5,7 @@
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { CONFIG_ACTION, SCENE_ACTIONS, checkNow, readBalance } from './actions.js';
+import { ActionFailure, CONFIG_ACTION, SCENE_ACTIONS, checkNow, readBalance } from './actions.js';
 import { normalizeConfig } from './config.js';
 import { Monitor } from './monitor.js';
 import { Store } from './store.js';
@@ -39,6 +39,10 @@ export function registerHandlers(gladys, options = {}) {
     (fn) =>
     async (...args) => {
       await ready;
+      if (!started) {
+        // The start failed (it is tried again at the next connection).
+        throw new ActionFailure(render(STATUS, 'initFailed'));
+      }
       return fn(...args);
     };
 

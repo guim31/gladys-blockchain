@@ -80,8 +80,7 @@ die Summe aus. Das Widget zeigt höchstens 8 Zeilen: Ab 7 Adressen bleibt die Su
 - **Bitcoin: Geld empfangen**: Das Guthaben einer Adresse ist gestiegen.
 - **Bitcoin: Geld gesendet**: Das Guthaben einer Adresse ist gesunken.
 
-Wähle eine Adresse, oder keine für alle. Eine unbestätigte Transaktion zählt schon: Der Auslöser feuert, sobald
-die Transaktion gesehen wird, meist wenige Sekunden nach dem Senden, bei der nächsten Abfrage. Eine Bewegung,
+Wähle eine Adresse, oder keine für alle. Eine unbestätigte Transaktion zählt schon: Der Auslöser feuert bei der nächsten Abfrage nach der Transaktion (standardmäßig alle 10 Minuten). Eine Bewegung,
 während Gladys gestoppt war, löst beim nächsten Start aus.
 
 Variablen: Name der Adresse, die Adresse, Betrag (BTC), neues Guthaben (BTC), Betrag in Währung, Währung und
@@ -104,8 +103,7 @@ Satz, das Guthaben in BTC, den Wert und die Währung, für die nächsten Aktione
 ## Datenquellen und Nutzungsgrenzen
 
 - **Blockchain.com**: die öffentliche API (`multiaddr`, `rawaddr`, `ticker`), ohne Schlüssel. Blockchain.com
-  bittet um höchstens eine Anfrage alle 10 Sekunden; die Integration stellt einige pro Abfrage, höchstens alle
-  5 Minuten. Eine Ablehnung (HTTP 429) lässt Blockchain.com eine Stunde in Ruhe.
+  bittet um höchstens eine Anfrage alle 10 Sekunden; die Integration stellt zwei pro Abfrage, höchstens alle 5 Minuten, dazu die letzte Transaktion von höchstens 3 Adressen mit Bewegung, mit Abstand. Eine Ablehnung (HTTP 429) lässt Blockchain.com eine Stunde in Ruhe.
 - **mempool.space**: die öffentliche REST-API, genutzt, wenn Blockchain.com nicht antwortet, eine Anfrage pro
   Adresse, mit Abstand. mempool.space wendet eine Fair-Use-Grenze an.
 - Der Kurs ist der letzte Bitcoin-Kurs der Quelle, bei jeder Abfrage neu gelesen. Er ist unverbindlich.

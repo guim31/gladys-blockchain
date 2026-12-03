@@ -81,8 +81,7 @@ affiche 8 lignes au plus : au-delà de 7 adresses, le total reste sur la derniè
 - **Bitcoin : fonds reçus** : le solde d'une adresse a augmenté.
 - **Bitcoin : fonds envoyés** : le solde d'une adresse a baissé.
 
-Choisissez une adresse, ou aucune pour toutes. Une transaction non confirmée compte déjà : le déclencheur part
-dès que la transaction est vue, en général quelques secondes après son envoi, à la lecture suivante. Un
+Choisissez une adresse, ou aucune pour toutes. Une transaction non confirmée compte déjà : le déclencheur part à la lecture qui suit la transaction (toutes les 10 minutes par défaut). Un
 mouvement fait pendant que Gladys était arrêtée déclenche au démarrage suivant.
 
 Variables : nom de l'adresse, l'adresse, montant (BTC), nouveau solde (BTC), montant en devise, devise, et une
@@ -105,8 +104,7 @@ BTC, la valeur et la devise, à utiliser dans les actions suivantes de la scène
 ## Sources de données et limites d'utilisation
 
 - **Blockchain.com** : l'API publique (`multiaddr`, `rawaddr`, `ticker`), sans clé. Blockchain.com demande de
-  ne pas dépasser une requête toutes les 10 secondes ; l'intégration en fait quelques-unes par lecture, toutes
-  les 5 minutes au plus. Un refus (HTTP 429) laisse Blockchain.com tranquille pendant une heure.
+  ne pas dépasser une requête toutes les 10 secondes ; l'intégration en fait deux par lecture, toutes les 5 minutes au plus, plus la dernière transaction de 3 adresses qui ont bougé au plus, espacées. Un refus (HTTP 429) laisse Blockchain.com tranquille pendant une heure.
 - **mempool.space** : l'API REST publique, utilisée quand Blockchain.com ne répond pas, une requête par adresse,
   espacées. mempool.space applique une limite d'usage raisonnable.
 - Le cours est le dernier cours du bitcoin de la source, relu à chaque lecture. Il est indicatif.

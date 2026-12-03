@@ -17,6 +17,7 @@ import {
   cycle,
   deviceOf,
   featureId,
+  forgeAddress,
 } from './helpers/world.js';
 
 async function world(t, options = {}) {
@@ -308,4 +309,64 @@ test('a Gladys polling anyway gets an answer, without extra requests', async (t)
   w.clock.advance(6 * 60 * 1000);
   await w.fake.poll(deviceOf(w, SEGWIT));
   assert.ok(api.requests.length > count);
+});
+
+test('last transactions: 3 lookups per cycle at most, the others at the next cycles', async (t) => {
+  const api = createApi();
+  const addresses = Array.from({ length: 5 }, (_, n) => forgeAddress(n));
+  const w = await world(t, { api, config: { addresses: addresses.join('; ') } });
+  await createAll(w);
+  for (const address of addresses) {
+    api.balance(address, 1000, 1, DAY);
+  }
+  const lookups = () => api.calls('blockchain.info').filter((c) => c.startsWith('/rawaddr')).length;
+  await cycle(w);
+  assert.equal(lookups(), 3);
+  const dated = () =>
+    addresses.filter((a) => w.fake.lastState(featureId(deviceOf(w, a), 'last_transaction')));
+  assert.equal(dated().length, 3);
+  await cycle(w);
+  assert.equal(lookups(), 5);
+  assert.equal(dated().length, 5);
+  await cycle(w);
+  assert.equal(lookups(), 5, 'known counts are not looked up again');
+});
+
+test('a refusal on a last-transaction lookup pauses Blockchain.com too', async (t) => {
+  const api = createApi();
+  const w = await world(t, { api, config: { addresses: SEGWIT } });
+  const original = api.fetch;
+  api.fetch = async (input, init) =>
+    String(input).includes('/rawaddr/')
+      ? { status: 429, text: async () => 'Too Many Requests' }
+      : original(input, init);
+  w.monitor.fetch = api.fetch;
+  api.balance(SEGWIT, 5, 131, DAY);
+  await cycle(w);
+  const count = api.calls('blockchain.info').length;
+  await cycle(w);
+  assert.equal(api.calls('blockchain.info').length, count, 'left alone');
+  assert.ok(api.calls('mempool.space').length > 0, 'mempool.space serves meanwhile');
+});
+
+test('a status Gladys did not take is sent again at the next cycle', async (t) => {
+  const api = createApi();
+  const w = await world(t, { api });
+  const original = w.gladys.setConnectionStatus.bind(w.gladys);
+  w.gladys.setConnectionStatus = async () => {
+    throw new Error('HTTP 503');
+  };
+  api.blockchainDown = 503;
+  await cycle(w);
+  w.gladys.setConnectionStatus = original;
+  await cycle(w);
+  assert.match(w.fake.connectionStatus.message.en, /balances are read on mempool\.space/);
+});
+
+test('an invalid entry is clipped in the status, never echoed in full', async (t) => {
+  const secret = 'abandon ability able about above absent absorb abstract absurd abuse';
+  const w = await world(t, { config: { addresses: `${secret}; ${SEGWIT}` } });
+  const message = w.fake.connectionStatus.message.en;
+  assert.ok(!message.includes(secret));
+  assert.match(message, /abandon ability…/);
 });

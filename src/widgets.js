@@ -76,7 +76,11 @@ export function itemOf(monitor, entry, sats, { language, showValue }) {
     entry.address,
     `${t(TEXT.transactions, language)}${colon}${reading.txCount}`,
     `${t(TEXT.last, language)}${colon}${
-      reading.lastTxAt === null ? t(TEXT.never, language) : formatDate(reading.lastTxAt, language)
+      reading.lastTxAt === null
+        ? t(TEXT.never, language)
+        : reading.lastTxAt === undefined
+          ? '–'
+          : formatDate(reading.lastTxAt, language)
     }`,
   ].join('\n');
   item.links = [{ url: `${EXPLORER}/${entry.address}`, label: t(TEXT.link, language) }];

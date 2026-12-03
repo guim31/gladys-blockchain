@@ -64,8 +64,12 @@ export const DEFAULT_TIMINGS = {
   heartbeatMs: 12 * HOUR,
   // After a 429 of Blockchain.com, it is left alone this long.
   blockchainPauseMs: HOUR,
-  // Between two mempool.space requests of one cycle.
-  spacingMs: 1000,
+  // Between two requests of one cycle to the same source (mempool.space
+  // balances, last transactions).
+  spacingMs: 2000,
+  // Last transactions read per cycle at most; the others wait for the next
+  // cycles (20 new addresses are dated within 7 cycles).
+  maxLookups: 3,
   // requestWidgetRefresh is rate-limited to one call every 10 s by the core.
   widgetRefreshMs: 10000,
 };
@@ -99,6 +103,7 @@ export class Monitor {
     this.source = null;
     this.lastSuccessAt = null;
     this.lastCycleAt = -Infinity;
+    this.lookups = 0;
     this.blockchainPausedUntil = -Infinity;
     this.discovered = null;
     this.statusMessage = undefined;
@@ -296,16 +301,17 @@ export class Monitor {
       const balances = await this.readBalances(addresses, now);
       if (balances) {
         await this.readPrice(now);
+        this.lookups = 0;
         for (const [address, balance] of balances.result) {
           await this.accept(address, balance, balances.source, events);
         }
         this.lastSuccessAt = this.now();
       }
-      // Addresses removed from the configuration are forgotten.
-      for (const address of Object.keys(this.data.addresses)) {
-        if (!addresses.includes(address)) {
-          delete this.data.addresses[address];
-        }
+    }
+    // Addresses removed from the configuration are forgotten.
+    for (const address of Object.keys(this.data.addresses)) {
+      if (!addresses.includes(address)) {
+        delete this.data.addresses[address];
       }
     }
     logger.debug(`Refresh cycle: source ${this.source}, ${events.length} scene event(s)`);
@@ -390,15 +396,31 @@ export class Monitor {
     this.failed('price', 'warn', `No ${currency} price from either source`);
   }
 
-  /** Time of the last transaction, from `source` first; undefined if unknown. */
+  /**
+   * Time of the last transaction, from `source` first; undefined if unknown or
+   * left for a later cycle (lookups are capped and spaced out).
+   */
   async readLastTransaction(address, source) {
+    if (this.lookups >= this.timings.maxLookups) {
+      return undefined;
+    }
+    if (this.lookups > 0 && this.timers) {
+      await sleep(this.timings.spacingMs);
+    }
+    this.lookups += 1;
     const order = [source, ...this.sourceOrder(this.now()).filter((other) => other !== source)];
     for (const from of order) {
+      if (from === SOURCES.BLOCKCHAIN && this.now() < this.blockchainPausedUntil) {
+        continue;
+      }
       try {
         return from === SOURCES.BLOCKCHAIN
           ? await blockchainLastTransaction(this.fetch, address)
           : await mempoolLastTransaction(this.fetch, address, this.now());
       } catch (err) {
+        if (err.refused && from === SOURCES.BLOCKCHAIN) {
+          this.blockchainPausedUntil = this.now() + this.timings.blockchainPauseMs;
+        }
         logger.debug(`Last transaction of ${shortAddress(address)}: ${err.message}`);
       }
     }
@@ -415,7 +437,8 @@ export class Monitor {
     }
     const record = { sats, txCount, source, ...(lastTxAt === undefined ? {} : { lastTxAt }) };
     this.data.addresses[address] = record;
-    this.readings.set(address, { ...record, lastTxAt: lastTxAt ?? null, readAt: this.now() });
+    // lastTxAt: a time, null for an address never used, undefined while unknown.
+    this.readings.set(address, { ...record, lastTxAt, readAt: this.now() });
     if (previous && previous.source === source && previous.sats !== sats) {
       events.push({
         key: sats > previous.sats ? TRIGGERS.RECEIVED : TRIGGERS.SENT,
@@ -515,7 +538,7 @@ export class Monitor {
     }
     if (reading) {
       states.push({ device_feature_external_id: ids.transactions, state: reading.txCount });
-      if (reading.lastTxAt !== null) {
+      if (typeof reading.lastTxAt === 'number') {
         states.push({
           device_feature_external_id: ids.last_transaction,
           text: formatDate(reading.lastTxAt, this.config.language),
@@ -567,7 +590,7 @@ export class Monitor {
       parts.push(render(STATUS, 'noAddress'));
     }
     if (invalidAddresses.length > 0) {
-      parts.push(render(STATUS, 'invalid', { values: invalidAddresses.join(' ; ') }));
+      parts.push(render(STATUS, 'invalid', { values: clipEntries(invalidAddresses) }));
     }
     if (droppedAddresses > 0) {
       parts.push(render(STATUS, 'dropped', { count: droppedAddresses }));
@@ -578,8 +601,13 @@ export class Monitor {
     if (key === this.statusMessage) {
       return;
     }
-    this.statusMessage = key;
-    await this.gladys.setConnectionStatus(connected, message).catch(() => {});
+    try {
+      await this.gladys.setConnectionStatus(connected, message);
+      // Only once Gladys took it: a failed status is sent again at the next cycle.
+      this.statusMessage = key;
+    } catch {
+      // Gladys unreachable: the connection events of the SDK say it.
+    }
   }
 
   // --- Gladys events -----------------------------------------------------------
@@ -648,6 +676,13 @@ export class Monitor {
     }
   }
 }
+
+/**
+ * The invalid entries of the configuration, each clipped: what a user pasted
+ * by mistake (a private key, a seed phrase) is not echoed in full.
+ */
+export const clipEntries = (entries) =>
+  entries.map((entry) => (entry.length <= 16 ? entry : `${entry.slice(0, 15)}…`)).join(' ; ');
 
 function emptyData() {
   return { version: 1, addresses: {} };

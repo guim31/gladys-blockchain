@@ -82,3 +82,16 @@ test('check_now: no address, or no source, fails in red', async (t) => {
   assert.equal(down.success, false);
   assert.match(down.error.es, /Ni Blockchain\.com ni mempool\.space responden/);
 });
+
+test('read_balance: sources down after a reading fails rather than read an old balance', async (t) => {
+  const api = createApi();
+  const w = await world(t, { api });
+  api.blockchainDown = 503;
+  api.mempoolDown = 503;
+  w.clock.advance(11 * 60 * 1000);
+  const ack = await w.fake.sceneAction(SCENE_ACTIONS.BALANCE, {
+    device: deviceOf(w, SEGWIT).external_id,
+  });
+  assert.equal(ack.success, false);
+  assert.match(ack.error.fr, /Ni Blockchain\.com ni mempool\.space/);
+});

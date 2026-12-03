@@ -10,6 +10,7 @@
 
 import { createLogger } from '@gladysassistant/integration-sdk';
 import { LANGUAGES } from './config.js';
+import { clipEntries } from './monitor.js';
 import { PHRASES, STATUS, formatBtc, formatMoney, formatTime, render, toBtc } from './texts.js';
 
 const logger = createLogger({ name: 'blockchain-actions' });
@@ -49,9 +50,13 @@ export async function readBalance(monitor, fields = {}) {
     throw new ActionFailure(render(STATUS, 'unknownDevice'));
   }
   await monitor.fresh();
+  if (monitor.source === null) {
+    // The last reading failed: an old balance read out as current would mislead.
+    throw new ActionFailure(render(STATUS, 'down'));
+  }
   const described = describe(monitor, entry, language);
   if (described === null) {
-    throw new ActionFailure(render(STATUS, monitor.source === null ? 'down' : 'notRead'));
+    throw new ActionFailure(render(STATUS, 'notRead'));
   }
   return {
     text: described.text,
@@ -89,7 +94,7 @@ export async function checkNow(monitor) {
       }
       if (monitor.config.invalidAddresses.length > 0) {
         notes.push(
-          STATUS[language].invalid({ values: monitor.config.invalidAddresses.join(' ; ') }),
+          STATUS[language].invalid({ values: clipEntries(monitor.config.invalidAddresses) }),
         );
       }
       return [language, [summary, ...notes].join(' ')];

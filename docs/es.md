@@ -80,8 +80,7 @@ como máximo: a partir de 7 direcciones, el total se queda en la última fila.
 - **Bitcoin: fondos recibidos**: el saldo de una dirección ha subido.
 - **Bitcoin: fondos enviados**: el saldo de una dirección ha bajado.
 
-Elija una dirección, o ninguna para todas. Una transacción sin confirmar ya cuenta: el desencadenante se activa
-en cuanto se ve la transacción, normalmente unos segundos después de su envío, en la lectura siguiente. Un
+Elija una dirección, o ninguna para todas. Una transacción sin confirmar ya cuenta: el desencadenante se activa en la lectura que sigue a la transacción (cada 10 minutos por defecto). Un
 movimiento hecho mientras Gladys estaba detenida se activa en el siguiente arranque.
 
 Variables: nombre de la dirección, la dirección, importe (BTC), nuevo saldo (BTC), importe en divisa, divisa,
@@ -104,8 +103,7 @@ el valor y la divisa, para usar en las acciones siguientes de la escena.
 ## Fuentes de datos y límites de uso
 
 - **Blockchain.com**: la API pública (`multiaddr`, `rawaddr`, `ticker`), sin clave. Blockchain.com pide no
-  superar una solicitud cada 10 segundos; la integración hace unas pocas por lectura, como mucho cada 5
-  minutos. Un rechazo (HTTP 429) deja tranquila a Blockchain.com durante una hora.
+  superar una solicitud cada 10 segundos; la integración hace dos por lectura, como mucho cada 5 minutos, más la última transacción de 3 direcciones con movimiento como máximo, espaciadas. Un rechazo (HTTP 429) deja tranquila a Blockchain.com durante una hora.
 - **mempool.space**: la API REST pública, usada cuando Blockchain.com no responde, una solicitud por dirección,
   espaciadas. mempool.space aplica un límite de uso razonable.
 - La cotización es la última cotización del bitcoin de la fuente, leída de nuevo en cada lectura. Es

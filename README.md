@@ -57,7 +57,8 @@ starting point (the two sources may count unconfirmed transactions or the first 
   link them to your public IP address.
 - No xpub, no testnet, no other cryptocurrency.
 - Unconfirmed transactions count: a replaced or dropped one moves the balance back.
-- The rate limits of both public APIs are respected (a few requests per reading, 5 minutes at the most).
+- The rate limits of both public APIs are respected: two requests per reading (5 minutes at the most), plus 3
+  spaced-out last-transaction lookups at most.
 - Prices and balances are for information only.
 
 ## Development
