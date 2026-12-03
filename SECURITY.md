@@ -30,6 +30,14 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration is read-only. It never asks for, stores or handles a private
+key, a seed phrase or a wallet file. It keeps the followed public addresses
+(in the Gladys configuration) and, in its `/data` volume, the last balance,
+transaction count and last transaction time of each address. It has no secret.
+Its only network traffic is HTTPS requests to `blockchain.info` and
+`mempool.space`, which receive the followed addresses.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and the third-party services the integration talks to (Blockchain.com,
+mempool.space).

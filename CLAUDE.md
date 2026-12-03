@@ -16,8 +16,8 @@ its only runtime dependency. It started from the official JavaScript template.
 ```bash
 npm install
 npm test                                  # node --test, the built-in runner
-node --test test/devices.test.js          # one file
-node --test --test-name-pattern "plug"    # tests whose name matches
+node --test test/monitor.test.js          # one file
+node --test --test-name-pattern "funds"   # tests whose name matches
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
 npm run format                            # Prettier, fix in place
@@ -32,15 +32,20 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
+src/app.js                        registers every SDK handler on a GladysIntegration (or the fake)
+src/monitor.js                    refresh cycle: sources → balances → devices, states, scene triggers
+src/sources.js                    Blockchain.com (multiaddr, rawaddr, ticker) and mempool.space clients
+src/address.js                    Bitcoin mainnet address validation (Base58Check, Bech32, Bech32m)
+src/device.js                     one device per address + a total: external ids, features
+src/actions.js                    scene action `read_balance`, config action `check_now`, ActionFailure
+src/widgets.js                    dashboard widget `balances` (card-list)
+src/texts.js                      texts of the container in en/fr/de/es, number and date formats
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + address parsing
+src/store.js                      /data/blockchain.json: last balance of each address (atomic)
 gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (en and fr mandatory)
+test/                             node --test, against the SDK's fake Gladys and fake APIs
+test/fixtures/{blockchain,mempool}/  real answers recorded on 03/12/2026, reduced
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -78,8 +83,9 @@ test/                             node --test, against the SDK's fake Gladys (in
   `type: "provider"`: 5.1.0). `test/manifest.test.js` ties the manifest to the
   code (defaults, action, scene and widget handlers): change both sides
   together.
-- **User-facing text** is bilingual (English and French): action messages,
-  manifest texts, and `docs/en.md` / `docs/fr.md`, kept in sync.
+- **User-facing text** exists in English, French, German ("du") and Spanish
+  ("usted"): manifest, messages, feature names, widget, and `docs/*.md` with the
+  same sections. `test/i18n.test.js` enforces it.
 - **Style.** Prettier formats, ESLint catches mistakes. Comments explain why,
   in English. Tests never touch the network.
 
@@ -259,3 +265,28 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Blockchain.com (cette intégration)
+
+- **`multiaddr?active=a|b&n=0`** donne solde (`final_balance`, non confirmées comprises) et `n_tx` de toutes les
+  adresses en une requête, **dans un ordre à lui** ; `n=0` évite la liste des transactions. Une seule adresse
+  invalide fait **refuser toute la requête** (HTTP 400 `{"error":"user-error","message":"invalid address"}`) :
+  d'où la vérification locale des sommes de contrôle (Base58Check, Bech32, Bech32m) dans `src/address.js`.
+  `1BoatSLRHtKNngkdXEeobR76b53LETtpyZ`, souvent cité en exemple, a une somme de contrôle fausse.
+- `rawaddr/<adresse>?limit=1` : `txs[0].time` est l'heure de première vue (aussi pour une non confirmée). Lu
+  seulement quand `n_tx` change (valeur gardée dans `/data`).
+- `ticker` : `{ "EUR": { "last": … } }` pour une trentaine de devises ; mempool.space `api/v1/prices` n'en a que
+  7 (USD, EUR, GBP, CAD, CHF, AUD, JPY) : la liste du réglage `currency` s'y limite.
+- Blockchain.com demande au plus une requête toutes les 10 s ; un 429 la met en pause une heure.
+- **Les deux sources ne comptent pas pareil** : l'adresse du bloc génésis vaut 107,73 BTC chez Blockchain.com
+  et 57,72 BTC chez mempool.space (récompense du bloc 0 non dépensable), et `tx_count` diffère (67 640 contre
+  67 622). Un changement de source est donc un nouveau point de départ, sans déclencheur.
+- mempool.space : solde = `chain_stats` + `mempool_stats` (funded − spent), pour coller à Blockchain.com ; une
+  transaction non confirmée n'a pas d'heure (`status.confirmed: false`) : datée de la lecture.
+- Couples : solde et valeur en `currency/decimal` (unité `bitcoin`, et `euro`/`dollar`/`pound-sterling` pour la
+  valeur, sans unité pour CHF, CAD, AUD, JPY) ; transactions en `counter-sensor/integer` ; dernière
+  transaction en `text/text` (date formatée dans le fuseau `TZ`, pas de type horodatage dans le cœur).
+- Les déclencheurs portent l'`external_id` de l'appareil de l'adresse dans `device` ; l'appareil total n'en
+  émet pas (un virement entre deux adresses suivies serait nul).
+- Jamais une adresse complète dans les journaux (`shortAddress`), ni les entrées invalides de la configuration
+  (un utilisateur pourrait y coller une clé privée par erreur).
