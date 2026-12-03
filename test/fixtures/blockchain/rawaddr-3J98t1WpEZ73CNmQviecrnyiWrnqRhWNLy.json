@@ -1,0 +1,18 @@
+{
+  "hash160": "b472a266d0bd89c13706a4132ccfb16f7c3b9fcb",
+  "address": "3J98t1WpEZ73CNmQviecrnyiWrnqRhWNLy",
+  "n_tx": 759,
+  "n_unredeemed": 0,
+  "total_received": 4609553417,
+  "total_sent": 4609553417,
+  "final_balance": 0,
+  "txs": [
+    {
+      "hash": "996619ff47e425ecf82530c0e28a2867f5b06d694eebee1702bf5dfbcc10fba6",
+      "time": 1795096283,
+      "block_height": 976591,
+      "result": -68761,
+      "balance": 0
+    }
+  ]
+}

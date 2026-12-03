@@ -1,8 +1,8 @@
 {
-  "name": "gladys-integration-template-js",
+  "name": "gladys-blockchain",
   "version": "1.0.0",
   "private": true,
-  "description": "Official starter template to build an external integration for Gladys Assistant with the JavaScript SDK.",
+  "description": "Balance of followed Bitcoin addresses in Gladys Assistant, from the public API of Blockchain.com.",
   "type": "module",
   "main": "index.js",
   "scripts": {

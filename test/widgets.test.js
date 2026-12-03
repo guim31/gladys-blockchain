@@ -1,77 +1,104 @@
+// The `balances` widget: valid for the core, names of Gladys, settings, cap.
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
-import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { WIDGET_KEY } from '../src/monitor.js';
+import { MAX_ITEMS } from '../src/widgets.js';
+import {
+  SEGWIT,
+  createAll,
+  createApi,
+  createWorld,
+  deviceOf,
+  forgeAddress,
+} from './helpers/world.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+async function world(t, options = {}) {
+  const w = await createWorld(options);
+  t.after(() => w.app.stop());
+  return w;
+}
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+async function content(w, options) {
+  const ack = await w.fake.widgetGet(WIDGET_KEY, options);
+  assert.equal(ack.success, true);
+  const value = ack.data.content;
+  assert.deepEqual(validateWidgetContent(value), []);
+  return value;
+}
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
+const plain = (text) => text.replace(/[\u00a0\u202f]/g, ' ');
 
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
-});
-
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+test('one row per address and the total, the source in the footer', async (t) => {
+  const w = await world(t);
+  const { components } = await content(w, { language: 'fr' });
+  assert.equal(components.length, 2);
+  const [list, caption] = components;
+  assert.deepEqual(
+    list.items.map((item) => [item.title, plain(item.subtitle)]),
+    [
+      ['Genesis', '107,73288423 BTC · 5 559 588,89 €'],
+      ['Bitcoin 3J98t1…WNLy', '0 BTC · 0,00 €'],
+      ['Wiki', '0,18269271 BTC · 9 427,91 €'],
+      ['Total des adresses Bitcoin', '107,91557694 BTC · 5 569 016,80 €'],
+    ],
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
-  }
+  const wiki = list.items[2];
+  assert.equal(
+    wiki.description,
+    `${SEGWIT}\nTransactions : 130\nDernière transaction : 24/11/2026 22:08`,
+  );
+  assert.equal(wiki.links[0].url, `https://www.blockchain.com/explorer/addresses/btc/${SEGWIT}`);
+  assert.match(caption.text, /^Blockchain\.com · 03\/12\/2026 \d\d:\d\d$/);
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
+test('the names given in Gladys, and a refresh when one changes', async (t) => {
+  const w = await world(t);
+  await createAll(w);
+  const device = { ...deviceOf(w, SEGWIT), name: 'My savings' };
+  const before = w.fake.widgetRefreshes.length;
+  w.clock.advance(60000);
+  await w.fake.deviceUpdated(device);
+  assert.equal(w.fake.widgetRefreshes.length, before + 1);
+  const { components } = await content(w, { language: 'en' });
+  assert.equal(components[0].items[2].title, 'My savings');
 });
 
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
+test('the settings hide the value and the total', async (t) => {
+  const w = await world(t);
+  const { components } = await content(w, {
+    language: 'en',
+    settings: { show_value: false, show_total: false },
+  });
+  assert.deepEqual(
+    components[0].items.map((item) => item.subtitle),
+    ['107.73288423 BTC', '0 BTC', '0.18269271 BTC'],
   );
 });
 
-test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+test('more than 8 rows: 7 addresses and the total, the footer says so', async (t) => {
+  const addresses = Array.from({ length: 10 }, (_, n) => forgeAddress(n)).join('; ');
+  const w = await world(t, { config: { addresses, language: 'en' } });
+  const { components } = await content(w, { language: 'en' });
+  assert.equal(components[0].items.length, MAX_ITEMS);
+  assert.equal(components[0].items.at(-1).title, 'Bitcoin addresses total');
+  assert.match(components[1].text, / · 7\/10 shown$/);
+});
+
+test('nothing to show: no address, or waiting for the sources', async (t) => {
+  const empty = await world(t, { config: {} });
+  assert.deepEqual((await content(empty, { language: 'de' })).components[0], {
+    type: 'text',
+    variant: 'heading',
+    text: 'Keine Adresse verfolgt',
+  });
+  const api = createApi();
+  api.blockchainDown = 503;
+  api.mempoolDown = 503;
+  const down = await world(t, { api });
+  assert.equal(
+    (await content(down, { language: 'es' })).components[0].text,
+    'Esperando los saldos…',
+  );
 });
